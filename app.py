@@ -901,6 +901,9 @@ def index():
 
 @app.route("/authorize")
 def authorize():
+    # Block OAuth from non-localhost (phones/LAN) since Google blocks private IPs
+    if request.host.split(":")[0] not in ("localhost", "127.0.0.1"):
+        return "<h2>Prijava je moguca samo sa localhost.</h2><p>Prijavite se sa racunara koristeci SSH tunel, a zatim ce svi uredjaji na mrezi automatski imati pristup.</p><a href='/'>Nazad</a>", 403
     config = get_client_config()
     if not config:
         return jsonify({"error": "Google kredencijali nisu konfigurisani."}), 400
