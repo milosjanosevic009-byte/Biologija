@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baza Znanja - Biologija</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="header-inner">
+                <div class="logo">
+                    <div class="logo-icon" style="background:#fef3c7;color:#d97706;">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Baza Znanja</h1>
+                        <p class="subtitle">Kompletni tekst izvucen iz svih slika</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button onclick="analyzeImages()" class="btn btn-primary" id="analyzeBtn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                        Analiziraj slike
+                    </button>
+                    <a href="/database" class="btn btn-database">Baza Podataka</a>
+                    <a href="/" class="btn btn-ghost">Nazad</a>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Status -->
+            <div id="analyzeStatus" class="alert hidden">
+                <div class="alert-content">
+                    <div class="spinner"></div>
+                    <span id="analyzeText">Analiziram slike...</span>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats" id="kbStats">
+                <div class="stat-card">
+                    <span class="stat-icon" style="background:#fef3c7;color:#d97706;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </span>
+                    <span class="stat-number" id="kbImgCount">0</span>
+                    <span class="stat-label">Analiziranih slika</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon" style="background:#dbeafe;color:#2563eb;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </span>
+                    <span class="stat-number" id="kbCharCount">0</span>
+                    <span class="stat-label">Karaktera teksta</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon" style="background:#dcfce7;color:#16a34a;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 017 7c0 2.5-1.3 4.7-3.2 6H8.2C6.3 13.7 5 11.5 5 9a7 7 0 017-7z"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+                    </span>
+                    <span class="stat-number" id="kbDefCount">0</span>
+                    <span class="stat-label">Povezanih definicija</span>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-box" style="margin-bottom:1.5rem;">
+                <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20">
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <line x1="16" y1="16" x2="22" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input type="text" id="kbSearch" placeholder="Pretrazi bazu znanja..." oninput="filterKB()">
+            </div>
+
+            <!-- Knowledge Base Entries -->
+            <div id="kbEntries" class="db-list"></div>
+
+            <div id="kbEmpty" class="empty-state">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <p>Baza znanja je prazna. Klikni "Analiziraj slike" da AI procita tekst sa svih slika.</p>
+            </div>
+        </main>
+
+        <!-- Image modal -->
+        <div id="imageModal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+            <div class="modal-content">
+                <button class="modal-close" onclick="document.getElementById('imageModal').classList.add('hidden')">&times;</button>
+                <img id="modalImage" src="" alt="">
+                <p id="modalCaption"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var allEntries = [];
+
+        async function loadKB() {
+            try {
+                var r = await fetch('/knowledge-base/api');
+                var data = await r.json();
+                allEntries = data.entries || [];
+                document.getElementById('kbImgCount').textContent = data.stats.total_images;
+                document.getElementById('kbCharCount').textContent = data.stats.total_characters.toLocaleString();
+                document.getElementById('kbDefCount').textContent = data.stats.total_linked_definitions;
+                renderEntries(allEntries);
+                document.getElementById('kbEmpty').style.display = allEntries.length ? 'none' : '';
+            } catch(e) { console.error(e); }
+        }
+
+        function renderEntries(entries) {
+            var container = document.getElementById('kbEntries');
+            if (!entries.length) { container.innerHTML = ''; return; }
+
+            container.innerHTML = entries.map(function(e) {
+                var boldHtml = e.bold_terms.length
+                    ? '<div class="kb-terms"><span class="related-label">Izvuceni pojmovi:</span><div class="tags">' +
+                      e.bold_terms.map(function(t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+                      '</div></div>' : '';
+
+                var defsHtml = e.linked_definitions.length
+                    ? '<div class="kb-defs"><span class="related-label">Povezane definicije:</span>' +
+                      e.linked_definitions.map(function(d) {
+                          return '<div class="kb-def-item"><strong>' + esc(d.term) + ':</strong> ' + esc(d.definition) + '</div>';
+                      }).join('') + '</div>' : '';
+
+                var textPreview = e.extracted_text
+                    ? '<div class="kb-text"><span class="related-label">Izvucen tekst (OCR):</span><pre class="kb-pre">' + esc(e.extracted_text) + '</pre></div>'
+                    : '<div class="kb-text" style="color:var(--text-muted);font-style:italic;">Nema izvucenog teksta. Klikni "Analiziraj slike".</div>';
+
+                return '<div class="kb-entry">' +
+                    '<div class="kb-entry-header">' +
+                        '<div class="kb-entry-img" onclick="showImage(' + e.image_id + ', \'' + escAttr(e.image_name) + '\')">' +
+                            '<img src="/image/' + e.image_id + '" alt="' + escAttr(e.title) + '" loading="lazy">' +
+                        '</div>' +
+                        '<div class="kb-entry-info">' +
+                            '<h3>' + esc(e.title) + '</h3>' +
+                            '<p class="db-item-exp">' + esc(e.description) + '</p>' +
+                            '<span class="db-item-source">' + esc(e.image_name) + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    textPreview + boldHtml + defsHtml +
+                '</div>';
+            }).join('');
+        }
+
+        function filterKB() {
+            var q = document.getElementById('kbSearch').value.toLowerCase();
+            if (!q) { renderEntries(allEntries); return; }
+            var filtered = allEntries.filter(function(e) {
+                return e.title.toLowerCase().includes(q) ||
+                       e.extracted_text.toLowerCase().includes(q) ||
+                       e.description.toLowerCase().includes(q) ||
+                       e.bold_terms.some(function(t) { return t.toLowerCase().includes(q); });
+            });
+            renderEntries(filtered);
+        }
+
+        async function analyzeImages() {
+            var btn = document.getElementById('analyzeBtn');
+            var status = document.getElementById('analyzeStatus');
+            var text = document.getElementById('analyzeText');
+            btn.disabled = true;
+            status.classList.remove('hidden');
+            text.textContent = 'AI analizira slike... Ovo moze potrajati.';
+
+            try {
+                var r = await fetch('/analyze-images', { method: 'POST' });
+                var data = await r.json();
+                text.textContent = data.message;
+                if (data.errors && data.errors.length) {
+                    text.textContent += ' | ' + data.errors.join(', ');
+                }
+                loadKB();
+                setTimeout(function() { status.classList.add('hidden'); }, 5000);
+            } catch(e) {
+                text.textContent = 'Greska pri analizi.';
+                console.error(e);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function showImage(id, name) {
+            document.getElementById('modalImage').src = '/image/' + id;
+            document.getElementById('modalCaption').textContent = name;
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+
+        function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        function escAttr(t) { return (t||'').replace(/&/g,'&amp;').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+        loadKB();
+    </script>
+</body>
+</html>
