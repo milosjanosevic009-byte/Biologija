@@ -5,4 +5,5 @@ temp_images/
 venv/
 client_secret_*.json
 credentials.json
+saved_creds.json
 *.pyc

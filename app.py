@@ -470,10 +470,17 @@ def get_client_config():
     return None
 
 
+CREDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saved_creds.json")
+
+
 def get_credentials():
-    if "credentials" not in session:
+    # Try session first, then file
+    cd = session.get("credentials")
+    if not cd and os.path.exists(CREDS_FILE):
+        with open(CREDS_FILE, "r") as f:
+            cd = json.load(f)
+    if not cd:
         return None
-    cd = session["credentials"]
     return Credentials(
         token=cd["token"], refresh_token=cd.get("refresh_token"),
         token_uri=cd["token_uri"], client_id=cd["client_id"],
@@ -482,11 +489,14 @@ def get_credentials():
 
 
 def save_credentials(creds):
-    session["credentials"] = {
+    creds_data = {
         "token": creds.token, "refresh_token": creds.refresh_token,
         "token_uri": creds.token_uri, "client_id": creds.client_id,
         "client_secret": creds.client_secret, "scopes": creds.scopes,
     }
+    session["credentials"] = creds_data
+    with open(CREDS_FILE, "w") as f:
+        json.dump(creds_data, f)
 
 
 # ---------------------------------------------------------------------------
